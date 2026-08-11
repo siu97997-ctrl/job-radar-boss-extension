@@ -1,0 +1,15 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.log
+coverage/
+dist/
+build/
+*.zip
+*backup*.json
+*备份*.json
+screenshots-private/

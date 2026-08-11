@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>岗位雷达 · BOSS 直聘资料库</title>
+  <link rel="stylesheet" href="library.css">
+  <link rel="stylesheet" href="provider.css">
+</head>
+<body>
+  <header class="global-nav">
+    <div class="brand"><span>岗</span><strong>岗位雷达</strong></div>
+    <nav id="nav">
+      <button class="active" data-view="overview">概览</button>
+      <button data-view="resumes">简历</button>
+      <button data-view="experiences">经历</button>
+      <button data-view="profile">能力画像</button>
+      <button data-view="rules">筛选规则</button>
+      <button data-view="ai">AI 与隐私</button>
+      <button data-view="backup">备份</button>
+    </nav>
+    <span id="saveState">已保存在本机</span>
+  </header>
+
+  <main>
+    <section id="view-overview" class="view active">
+      <div class="hero">
+        <div><p class="eyebrow">BOSS 直聘求职助手</p><h1>先筛选，再精评。<br><span>不让每个岗位都消耗 AI。</span></h1><p>上传多版本简历和项目经历后，插件会在 BOSS 直聘侧边栏完成本地初筛，只把值得进一步判断的岗位交给在线 AI。</p><button class="primary" data-go="resumes">上传第一份简历</button></div>
+        <div class="radar-art"><span></span><span></span><span></span><b>匹配</b></div>
+      </div>
+      <div class="stats">
+        <article><span>简历版本</span><strong id="resumeStat">0</strong><small>可上传不同岗位方向</small></article>
+        <article><span>经历资料</span><strong id="experienceStat">0</strong><small>项目、实习、校园经历</small></article>
+        <article><span>AI 缓存</span><strong id="cacheStat">0</strong><small>再次查看不重复计费</small></article>
+      </div>
+      <div class="feature-grid">
+        <article><span class="feature-icon blue">1</span><h2>弹性初筛</h2><p>地点、届别、经验年限和排除词先在浏览器内判断；信息不足会标记复核，不再武断否决。</p></article>
+        <article><span class="feature-icon violet">2</span><h2>证据化匹配</h2><p>AI 按岗位要求逐条核对能力画像、简历和经历，通用关键词重合不会直接变成高分。</p></article>
+        <article><span class="feature-icon green">3</span><h2>手动确认</h2><p>只生成分析和打招呼语，由你复制并决定是否发送，不自动投递。</p></article>
+      </div>
+      <article id="readiness" class="readiness"></article>
+    </section>
+
+    <section id="view-resumes" class="view">
+      <div class="page-head"><div><p class="eyebrow">多版本管理</p><h1>我的简历</h1><p>插件只推荐最合适的现有版本，不会根据 JD 改写简历。</p></div><button id="showResumeImport" class="primary">＋ 添加简历</button></div>
+      <article id="resumeImport" class="import-card hidden">
+        <div class="form-row"><label>简历名称<input id="resumeName" placeholder="例如：运营岗位简历"></label><label>主要方向<select id="resumeType"><option>运营</option><option>产品</option><option>央国企</option><option>品牌/策划</option><option>管培生</option><option>通用</option><option>其他</option></select></label></div>
+        <div class="drop-row">
+          <button id="chooseResumeFile" class="drop-zone"><span>↑</span><strong>选择简历文件</strong><small>PDF、DOCX、MD、TXT</small><em id="resumeFileName">尚未选择</em></button>
+          <div class="or"><span>或</span></div>
+          <label class="paste-label">直接粘贴简历文字<textarea id="resumeText" rows="9" placeholder="粘贴后只保存文本，不保留文件本身"></textarea></label>
+        </div>
+        <input id="resumeFile" type="file" accept=".pdf,.docx,.md,.markdown,.txt,.json" hidden>
+        <div class="actions"><button id="cancelResumeImport" class="secondary">取消</button><button id="saveResume" class="primary">解析并保存</button></div>
+      </article>
+      <div id="resumeList" class="document-list"></div>
+    </section>
+
+    <section id="view-experiences" class="view">
+      <div class="page-head"><div><p class="eyebrow">事实资料库</p><h1>项目与经历</h1><p>可导入项目复盘、实习记录、旧简历或直接粘贴文字；本地自动拆分，不额外消耗 token。</p></div><button id="showExperienceImport" class="primary">＋ 导入经历</button></div>
+      <article id="experienceImport" class="import-card hidden">
+        <div class="form-row"><label>资料名称<input id="experienceName" placeholder="例如：高德项目经历合集"></label><label>经历类型<select id="experienceType"><option>项目经历</option><option>实习经历</option><option>校园经历</option><option>比赛经历</option><option>其他经历</option></select></label></div>
+        <div class="drop-row">
+          <button id="chooseExperienceFile" class="drop-zone"><span>↑</span><strong>选择经历文件</strong><small>PDF、DOCX、MD、TXT、JSON</small><em id="experienceFileName">尚未选择</em></button>
+          <div class="or"><span>或</span></div>
+          <label class="paste-label">直接粘贴经历文字<textarea id="experienceText" rows="9" placeholder="可粘贴多段经历，保留标题和换行更容易自动拆分"></textarea></label>
+        </div>
+        <input id="experienceFile" type="file" accept=".pdf,.docx,.md,.markdown,.txt,.json" hidden>
+        <label class="switch"><input id="splitExperiences" type="checkbox" checked><span>按标题和时间自动拆成多条经历资料</span></label>
+        <div class="actions"><button id="cancelExperienceImport" class="secondary">取消</button><button id="saveExperience" class="primary">解析并保存</button></div>
+      </article>
+      <div id="experienceList" class="document-list"></div>
+    </section>
+
+    <section id="view-profile" class="view">
+      <div class="page-head">
+        <div><p class="eyebrow">一次生成，反复复用</p><h1>个人能力画像</h1><p>AI 从全部简历和经历中提取“有证据的能力”，你核对并确认后再用于岗位分析。</p></div>
+        <div class="head-actions"><button id="generateProfile" class="secondary">AI 生成 / 更新</button><button id="saveProfile" class="primary">保存并确认画像</button></div>
+      </div>
+      <article id="profileStatus" class="profile-status"></article>
+      <div class="settings-grid profile-grid">
+        <article class="settings-card">
+          <h2>基本定位</h2>
+          <label>一句话定位<input id="profileHeadline" placeholder="例如：具备内容策划和项目协作证据的求职者"></label>
+          <div class="form-row"><label>学历<select id="profileDegree"><option>大专</option><option>本科</option><option>硕士</option><option>博士</option></select></label><label>毕业年份<input id="profileGraduation" placeholder="例如：2027"></label></div>
+          <label>专业<input id="profileMajor" placeholder="按实际情况填写"></label>
+          <label>目标方向<textarea id="profileRoles" rows="3" placeholder="运营、产品、策划、品牌…"></textarea></label>
+          <label>画像摘要<textarea id="profileSummary" rows="5" placeholder="AI 生成后请核对，任何不准确内容都可以修改"></textarea></label>
+        </article>
+        <article class="settings-card">
+          <h2>能力与领域</h2>
+          <label>已确认的优势能力<textarea id="profileStrengths" rows="5" placeholder="每行一项，只保留确实有经历证据的能力"></textarea></label>
+          <label>技能关键词<textarea id="profileSkills" rows="4"></textarea></label>
+          <label>工具<textarea id="profileTools" rows="3" placeholder="Excel、SQL、Figma…"></textarea></label>
+          <label>接触过的行业 / 场景<textarea id="profileIndustries" rows="3"></textarea></label>
+          <label>可迁移能力<textarea id="profileTransferable" rows="4"></textarea></label>
+        </article>
+        <article class="settings-card profile-evidence-card">
+          <h2>事实证据</h2>
+          <p>每个优势都应能回到具体项目、实习或简历原文。没有证据的关键词不会进入高分依据。</p>
+          <div id="profileEvidence" class="profile-evidence"></div>
+        </article>
+        <article class="settings-card">
+          <h2>明确缺口与边界</h2>
+          <label>本人确认暂不具备的内容<textarea id="profileGaps" rows="7" placeholder="例如：暂无某行业的直接项目经验"></textarea></label>
+          <div class="rule-note"><strong>“未找到证据”不等于“确定不会”</strong><p>这里只有你明确承认的边界。JD 新术语或材料没提到的能力，会在岗位分析中标成“未知”，不会擅自判定为缺点。</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-rules" class="view">
+      <div class="page-head"><div><p class="eyebrow">随时可改</p><h1>筛选规则</h1><p>规则负责识别明显冲突和待确认项，不代替最终 AI 判断。</p></div><button id="saveRules" class="primary">保存规则</button></div>
+      <div class="settings-grid">
+        <article class="settings-card"><h2>基本条件</h2><label>目标工作地点<input id="ruleLocations" placeholder="例如：上海"></label><label>我的毕业年份<input id="ruleGraduation" placeholder="例如：2027"></label><label>届别判断方式<select id="ruleGraduationPolicy"><option value="flexible">弹性：除非明确仅限其他届别</option><option value="strict">严格：未包含我的届别就排除</option></select></label><label>我的最高学历<select id="ruleDegree"><option>大专</option><option>本科</option><option>硕士</option><option>博士</option></select></label></article>
+        <article class="settings-card"><h2>经验年限策略</h2><label>要求不超过几年时仍可考虑<input id="ruleConsiderYears" type="number" min="0" max="10" step="1"></label><label>明确达到几年时默认不建议<input id="ruleBlockYears" type="number" min="1" max="15" step="1"></label><div class="rule-note"><strong>推荐：3 年可考虑，5 年默认不建议</strong><p>“1–3 年”不会再直接否决；“3–5 年”标记跨级尝试；明确“5 年以上”且不是优先项时才视为强冲突。</p></div></article>
+        <article class="settings-card"><h2>方向偏好</h2><label>目标岗位方向<textarea id="ruleDirections" rows="5" placeholder="例如：内容运营、市场策划、项目管理"></textarea></label><label>偏好的公司类型<textarea id="ruleCompanyTypes" rows="4" placeholder="例如：互联网、制造业、外企"></textarea></label><p class="hint">方向和公司类型用于排序，不会单独否决岗位。</p></article>
+        <article class="settings-card"><h2>关键词规则</h2><label>JD 必须包含<textarea id="ruleRequired" rows="4" placeholder="留空表示不设置；多个词用逗号或换行分隔"></textarea></label><label>出现后直接排除<textarea id="ruleBlocked" rows="5" placeholder="填写需要排除的岗位关键词"></textarea></label></article>
+        <article class="settings-card"><h2>信息缺失时</h2><label>JD 没写清地点、届别或经验要求<select id="ruleMissing"><option value="review">标记“需要确认”</option><option value="ignore">继续参与分析</option><option value="block">按不符合处理</option></select></label><div class="rule-note"><strong>推荐：需要确认</strong><p>招聘网站经常把地点、年限和届别放在不同区域。信息缺失不等于不符合，交给 AI 和你共同复核更稳妥。</p></div></article>
+      </div>
+    </section>
+
+    <section id="view-ai" class="view">
+      <div class="page-head"><div><p class="eyebrow">可选在线精评</p><h1>AI 与隐私</h1><p>没有 API Key 也能使用本地筛选、简历推荐和本地问候语。</p></div><button id="saveAi" class="primary">保存设置</button></div>
+      <div class="settings-grid">
+        <article class="settings-card provider-card"><h2>选择 AI 服务</h2><label>服务商<select id="aiProvider"><option value="deepseek">DeepSeek · 国产模型</option><option value="openai">OpenAI</option></select></label><div id="providerIntro" class="provider-intro"></div><ol class="setup-steps"><li>去模型平台官网创建 API Key</li><li>把 Key 粘贴到右侧并保存</li><li>点击“测试连接”确认可用</li></ol><p class="hint">插件不会自带或代管 Key；聊天产品会员也不等于 API 额度。</p></article>
+        <article class="settings-card"><h2 id="providerKeyTitle">DeepSeek API Key</h2><label>API Key<input id="apiKey" type="password" placeholder="粘贴 DeepSeek API Key" autocomplete="off"></label><div class="key-links"><a id="createKeyLink" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer">前往官网创建 Key ↗</a></div><label class="switch"><input id="rememberKey" type="checkbox"><span>关闭浏览器后仍保存这个 Key</span></label><p id="keyStatus" class="hint"></p><div id="privacyWarning" class="privacy-warning">默认只在本次浏览器会话中保存。长期保存会进入 Chrome 本地扩展存储，请只在自己的电脑使用。</div><div class="button-row"><button id="testAi" class="primary">测试连接</button><button id="clearKey" class="secondary">清除 Key</button></div></article>
+        <article class="settings-card"><h2>模型与精度</h2><label id="deepseekModelRow">DeepSeek 模型<input id="deepseekModel" list="deepseekModels" autocomplete="off"><datalist id="deepseekModels"><option value="deepseek-v4-pro"></option><option value="deepseek-v4-flash"></option></datalist></label><label id="openaiModelRow" class="hidden">OpenAI 模型<input id="openaiModel" value="gpt-5.6" autocomplete="off"></label><label id="deepseekThinkingRow" class="switch"><input id="deepseekThinking" type="checkbox"><span>开启深度思考（结构化评估通常无需开启）</span></label><label id="openaiReasoningRow" class="hidden">OpenAI 推理强度<select id="aiReasoning"><option value="none">None · 最省 token</option><option value="low">Low · 更仔细</option><option value="medium">Medium · 复杂岗位</option></select></label><p id="modelHint" class="hint"></p></article>
+        <article class="settings-card"><h2>单次输入上限</h2><label>岗位 JD 字符数<input id="maxJdChars" type="number" min="1800" max="10000" step="100"></label><label>推荐简历字符数<input id="maxResumeChars" type="number" min="1000" max="6000" step="100"></label><label>相关经历总字符数<input id="maxExperienceChars" type="number" min="800" max="5000" step="100"></label><label>最大输出 token<input id="maxOutputTokens" type="number" min="3000" max="12000" step="500"></label><div id="tokenEstimate" class="token-estimate"></div></article>
+        <article class="settings-card"><h2>当前节省策略</h2><ul class="savings-list"><li>能力画像只在资料变化时重新生成</li><li>相同岗位、画像、模型和资料：读取缓存，0 token</li><li>每个岗位只发送 1 份推荐简历</li><li>只发送最多 3 条相关经历</li><li>一次请求完成评分、差距、术语解释和问候语</li><li>不使用 Embedding，不产生额外调用</li></ul></article>
+      </div>
+    </section>
+
+    <section id="view-backup" class="view">
+      <div class="page-head"><div><p class="eyebrow">可迁移、可恢复</p><h1>备份与数据</h1><p>文件解析后只保存提取出的文字。建议定期导出一份备份。</p></div></div>
+      <div class="settings-grid">
+        <article class="settings-card"><h2>导出备份</h2><p>包含简历文字、经历资料、规则和 AI 设置，不包含 API Key。</p><button id="exportBackup" class="primary full">导出 JSON 备份</button></article>
+        <article class="settings-card"><h2>恢复备份</h2><p>导入岗位雷达生成的 JSON 文件，会替换当前资料库。</p><input id="backupFile" type="file" accept=".json" hidden><button id="importBackup" class="secondary full">选择备份文件</button></article>
+        <article class="settings-card"><h2>AI 缓存</h2><p id="cacheDescription">缓存让相同岗位不重复消耗 token。</p><button id="clearCache" class="secondary full">清空 AI 分析缓存</button></article>
+        <article class="settings-card danger"><h2>重置资料库</h2><p>删除本扩展保存的简历文字、经历、规则和缓存。不会删除电脑上的原文件。</p><button id="resetData" class="danger-button full">清空全部资料</button></article>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="editDialog">
+    <form method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">修改资料</p><h2>编辑名称与标签</h2></div><button value="cancel" class="close">×</button></div>
+      <input id="editKind" type="hidden"><input id="editId" type="hidden">
+      <label>名称<input id="editName"></label><label>类型<input id="editType"></label><label>标签<textarea id="editTags" rows="4" placeholder="多个标签用逗号或换行分隔"></textarea></label>
+      <div class="actions"><button value="cancel" class="secondary">取消</button><button id="saveEdit" value="default" class="primary">保存</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script src="preview-mock.js"></script>
+  <script src="vendor/mammoth.browser.min.js"></script>
+  <script type="module" src="library.js"></script>
+</body>
+</html>

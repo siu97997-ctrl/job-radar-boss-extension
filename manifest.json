@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "岗位雷达",
+  "version": "0.3.2",
+  "description": "在 BOSS 直聘用能力画像、简历和经历库进行证据化岗位匹配、差距分析并生成打招呼语。",
+  "permissions": [
+    "activeTab",
+    "sidePanel",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://api.openai.com/*",
+    "https://api.deepseek.com/*",
+    "*://*.zhipin.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "打开岗位雷达"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "options_page": "library.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.zhipin.com/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

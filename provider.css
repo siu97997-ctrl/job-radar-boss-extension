@@ -1,0 +1,45 @@
+.provider-intro {
+  margin: 2px 0 15px;
+  padding: 14px 15px;
+  border-radius: 14px;
+  background: #eef5fb;
+  color: #245a7e;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.setup-steps {
+  margin: 0 0 18px;
+  padding-left: 20px;
+  color: #505054;
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+.key-links {
+  margin: -7px 0 16px;
+}
+
+.key-links a {
+  color: var(--blue);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.key-links a:hover {
+  text-decoration: underline;
+}
+
+.button-row {
+  display: flex;
+  gap: 9px;
+  margin-top: 17px;
+}
+
+.button-row > * {
+  flex: 1;
+}
+
+.switch.hidden {
+  display: none !important;
+}

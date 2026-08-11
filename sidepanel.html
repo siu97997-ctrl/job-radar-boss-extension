@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>岗位雷达</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <link rel="stylesheet" href="sidepanel-v2.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark">岗</span><div><strong>岗位雷达</strong><small>匹配后再决定是否投递</small></div></div>
+    <button id="openLibrary" class="icon-button" title="资料库">•••</button>
+  </header>
+
+  <main>
+    <section id="unsupported" class="state-card hidden">
+      <span class="state-icon">⌁</span>
+      <h1>打开一个岗位详情页</h1>
+      <p>请在 BOSS 直聘官网打开一个岗位详情页。插件只读取你当前打开的岗位。</p>
+      <button id="openLibraryEmpty" class="secondary">管理我的资料</button>
+    </section>
+
+    <section id="loading" class="state-card">
+      <span class="spinner"></span>
+      <h1>正在读取当前岗位</h1>
+      <p>不会自动投递，也不会发送消息。</p>
+    </section>
+
+    <section id="jobView" class="hidden">
+      <article class="job-head">
+        <div class="site-line"><span id="platform">当前页面</span><button id="refresh" class="text-button">重新读取</button></div>
+        <h1 id="jobTitle">岗位名称</h1>
+        <p><span id="company"></span><span id="location"></span></p>
+      </article>
+
+      <article id="companyCard" class="company-card hidden">
+        <div class="section-title"><strong>公司速览</strong><span>来自 BOSS 招聘页面</span></div>
+        <p id="companySummary"></p>
+        <div id="companyFacts" class="company-facts"></div>
+      </article>
+
+      <article id="setupCard" class="notice hidden">
+        <strong>先完善资料库</strong>
+        <p id="setupText">上传至少一份简历，才能开始匹配。</p>
+        <button id="openLibrarySetup" class="secondary small">打开资料库</button>
+      </article>
+
+      <article id="resultCard" class="score-card hidden">
+        <div class="score-top">
+          <div><span id="verdict" class="verdict">本地匹配度</span><h2 id="score">中等</h2><small id="scoreCaption">仅作快速初筛</small></div>
+          <div class="score-copy"><strong id="resumeName">尚未选择简历</strong><p id="resumeReason">根据岗位关键词自动比较所有已上传简历</p></div>
+        </div>
+        <div id="keywordChips" class="chips"></div>
+      </article>
+
+      <section id="localDetails" class="hidden">
+        <article class="ai-card">
+          <div class="ai-title"><span>AI</span><div><strong>证据化评估 + 问候语</strong><p>逐条核对岗位要求、你的真实经历和专业领域，不再用通用关键词直接推高分数。</p></div></div>
+          <div id="profileNotice" class="profile-notice hidden"><span id="profileNoticeText"></span><button id="openProfile">完善画像</button></div>
+          <div id="apiSetupNotice" class="profile-notice api-notice hidden"><span id="apiSetupText"></span><button id="openAiSettings">配置 API</button></div>
+          <label id="forceRow" class="force-row hidden"><input id="forceAi" type="checkbox">仍要分析这个存在明确冲突的岗位</label>
+          <button id="runAi" class="primary full">生成智能评估 + 问候语</button>
+          <small id="aiHint">默认仅在你点击时调用一次；相同岗位直接读缓存</small>
+        </article>
+
+        <section id="aiResult" class="hidden">
+          <article class="panel ai-summary">
+            <div class="section-title"><strong>AI 详细依据</strong><span id="aiUsage"></span></div>
+            <div class="ai-verdict-line"><span id="aiVerdict"></span><em id="aiConfidence"></em></div>
+            <p id="aiSummaryText"></p>
+            <div id="dimensionGrid" class="dimension-grid"></div>
+          </article>
+          <article class="panel">
+            <div class="section-title"><strong>逐条要求核对</strong><span>要求 × 证据</span></div>
+            <div id="requirementList" class="requirement-list"></div>
+          </article>
+          <article class="panel">
+            <div class="section-title"><strong>真正符合的点</strong><span>只列有证据项</span></div>
+            <div id="matchedPointList" class="evidence-list"></div>
+          </article>
+          <article class="panel">
+            <div class="section-title"><strong>不符合与提升建议</strong><span>按重要性排序</span></div>
+            <div id="gapList" class="gap-list"></div>
+          </article>
+          <article id="termPanel" class="panel hidden">
+            <div class="section-title"><strong>JD 术语解释</strong><span>含置信度</span></div>
+            <div id="termList" class="term-list"></div>
+          </article>
+          <article class="panel">
+            <div class="section-title"><strong>打招呼语</strong><span>点击复制</span></div>
+            <div id="greetingList" class="greeting-list"></div>
+          </article>
+        </section>
+
+        <details class="panel">
+          <summary>本地初筛条件 <span id="hardStatus"></span></summary>
+          <div id="hardChecks" class="check-list"></div>
+        </details>
+
+        <details class="panel">
+          <summary>推荐经历 <span id="experienceCount"></span></summary>
+          <div id="experienceList" class="experience-list"></div>
+        </details>
+
+        <article class="panel greeting-panel">
+          <div class="section-title"><strong>备用问候语</strong><span>本地草稿 · 未经 AI 核对</span></div>
+          <div id="localGreeting" class="greeting"></div>
+          <button id="copyLocalGreeting" class="secondary full">复制这段话</button>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" role="status"></div>
+  <script src="preview-mock.js"></script>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

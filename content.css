@@ -1,0 +1,14 @@
+#job-radar-list-badge {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483646;
+  padding: 9px 13px;
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 999px;
+  background: rgba(255,255,255,.92);
+  color: #1d1d1f;
+  box-shadow: 0 8px 30px rgba(0,0,0,.12);
+  backdrop-filter: blur(18px);
+  font: 12px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+}
