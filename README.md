@@ -39,7 +39,7 @@ flowchart LR
 
 ## 安装
 
-1. 在 [Releases](../../releases) 下载最新的 `岗位雷达-BOSS-v*.zip`。
+1. 在 [Releases](../../releases) 下载最新的 `job-radar-boss-v*.zip`。
 2. 解压到固定文件夹，安装后不要移动或删除该文件夹。
 3. 在 Chrome 地址栏打开 `chrome://extensions`。
 4. 打开右上角“开发者模式”。
