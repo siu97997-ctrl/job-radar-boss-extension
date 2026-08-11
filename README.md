@@ -4,6 +4,14 @@
 
 > 不自动投递、不批量抓取、不自动发送消息。最终判断和发送动作始终由用户完成。
 
+## 产品案例
+
+[查看在线产品案例](https://job-radar-case-study.siu97997.chatgpt.site) · [播放 20 秒演示视频](docs/portfolio/job-radar-demo.mp4)
+
+[![岗位雷达产品案例：让岗位判断有证据](docs/portfolio/case-study-cover.png)](https://job-radar-case-study.siu97997.chatgpt.site)
+
+案例页展示了产品从关键词评分到证据化岗位决策的三次迭代。页面、视频和截图全部使用虚构岗位与脱敏资料。
+
 ![岗位雷达侧栏预览](docs/job-radar-overview.jpg)
 
 _截图中的岗位、公司、简历和经历均为虚构示例数据。_
