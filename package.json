@@ -1,7 +1,7 @@
 {
   "name": "job-radar-extension-vendor",
   "private": true,
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Build-time dependencies copied into the unpacked Chrome extension.",
   "type": "module",
   "scripts": {

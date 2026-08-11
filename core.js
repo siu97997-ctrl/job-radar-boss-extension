@@ -447,7 +447,7 @@ export async function hashText(text) {
 export function makeCacheSignature(job, data) {
   const libraryVersion = [...data.resumes, ...data.experiences].map(x => `${x.id}:${x.updatedAt}`).join("|");
   return JSON.stringify({
-    schemaVersion: 2,
+    schemaVersion: 3,
     job: `${job.id}|${job.url}|${job.title}|${job.company}|${job.metadata}|${job.description}|${JSON.stringify(job.companyProfile || {})}`,
     rules: data.rules,
     libraryVersion,
