@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 test("扩展权限只覆盖 BOSS 直聘、OpenAI 和 DeepSeek API", async () => {
   const manifest = JSON.parse(await readFile(resolve(root, "manifest.json"), "utf8"));
-  assert.equal(manifest.version, "0.3.2");
+  assert.equal(manifest.version, "0.3.3");
   assert.deepEqual(manifest.host_permissions.sort(), [
     "*://*.zhipin.com/*",
     "https://api.openai.com/*",
@@ -40,12 +40,14 @@ test("侧栏和资料库脚本引用的静态控件都存在", async () => {
   }
 });
 
-test("AI v3.2 使用证据化结构、DeepSeek JSON 模式和本地校验", async () => {
+test("AI v3.3 使用证据化结构、公司速览、DeepSeek JSON 模式和本地校验", async () => {
   const source = [
     await readFile(resolve(root, "ai.js"), "utf8"),
     await readFile(resolve(root, "core.js"), "utf8")
   ].join("\n");
-  assert.match(source, /evidence_based_job_match_v2/);
+  assert.match(source, /evidence_based_job_match_v3/);
+  assert.match(source, /companyOverview/);
+  assert.match(source, /公开常识/);
   assert.match(source, /requirements/);
   assert.match(source, /domainMatch/);
   assert.match(source, /explicitGaps/);
@@ -65,7 +67,9 @@ test("AI 完成后同步顶部评分，并展示页面来源的公司速览", as
   assert.match(panel, /#score"\)\.textContent = `\$\{ai\.overallScore\} 分`/);
   assert.match(panel, /#scoreCaption"\)\.textContent = "AI 证据评分"/);
   assert.match(panel, /renderCompany/);
+  assert.match(panel, /mergeCompanyOverview/);
   assert.match(content, /companyProfile/);
+  assert.match(content, /companyBodyContext/);
   assert.match(html, /id="companyCard"/);
   assert.doesNotMatch(html, /id="aiScore"/);
 });

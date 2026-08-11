@@ -55,11 +55,38 @@ function renderCompany() {
   ].filter(([, value]) => value);
   const hasCompany = Boolean(job.company);
   $("#companyCard").classList.toggle("hidden", !hasCompany && !facts.length && !profile.summary);
+  const sourceLabels = {
+    "BOSS页面": "来自 BOSS 招聘页面",
+    "公开常识": "AI 公开常识补充 · 建议核实",
+    "两者结合": "BOSS 页面 + AI 补充 · 建议核实",
+    "信息不足": "信息有限"
+  };
+  $("#companySource").textContent = sourceLabels[profile.basis]
+    || (facts.length || profile.summary ? "来自 BOSS 招聘页面" : "等待补充");
   $("#companySummary").textContent = profile.summary
-    || (hasCompany ? `${job.company}；当前招聘页面没有提供更完整的公司介绍。` : "当前页面暂未识别到公司信息。");
+    || (hasCompany ? `${job.company}；页面暂未提供完整介绍，运行智能评估可顺带补充基础信息。` : "当前页面暂未识别到公司信息。");
   $("#companyFacts").innerHTML = facts.length
     ? facts.map(([label, value]) => `<span class="company-fact"><small>${esc(label)}</small><b>${esc(value)}</b></span>`).join("")
-    : '<span class="company-fact muted">暂无可核实的企业性质、行业或规模信息</span>';
+    : '<span class="company-fact muted">暂无页面信息；AI 评估后可能补充</span>';
+}
+
+function mergeCompanyOverview(overview) {
+  if (!overview) return;
+  const current = job.companyProfile || {};
+  const hasPageFacts = Boolean(current.summary || current.industry || current.nature || current.scale || current.financing);
+  job.companyProfile = {
+    ...current,
+    summary: current.summary || overview.summary || "",
+    industry: current.industry || overview.industry || "",
+    nature: current.nature || overview.nature || "",
+    scale: current.scale || overview.scale || "",
+    financing: current.financing || overview.financing || "",
+    confidence: overview.confidence || current.confidence || "低",
+    basis: hasPageFacts
+      ? (overview.basis === "公开常识" ? "两者结合" : overview.basis || "BOSS页面")
+      : overview.basis || "信息不足"
+  };
+  renderCompany();
 }
 
 function profileState() {
@@ -137,6 +164,7 @@ function emptyBlock(text) {
 
 function renderAi(result) {
   const ai = result.analysis;
+  mergeCompanyOverview(ai.companyOverview);
   $("#aiResult").classList.remove("hidden");
   $("#aiVerdict").textContent = ai.recommendation;
   $("#aiConfidence").textContent = `置信度 ${ai.confidence}`;

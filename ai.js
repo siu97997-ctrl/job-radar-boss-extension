@@ -25,7 +25,7 @@ const JOB_OUTPUT_SCHEMA = {
   additionalProperties: false,
   required: [
     "recommendation", "overallScore", "confidence", "oneLineConclusion", "dimensions",
-    "requirements", "matchedPoints", "gaps", "terms", "resumeChoice", "greetings"
+    "requirements", "matchedPoints", "gaps", "terms", "resumeChoice", "greetings", "companyOverview"
   ],
   properties: {
     recommendation: {
@@ -131,6 +131,20 @@ const JOB_OUTPUT_SCHEMA = {
           label: { type: "string", maxLength: 12 },
           text: { type: "string", minLength: 45, maxLength: 220 }
         }
+      }
+    },
+    companyOverview: {
+      type: "object",
+      additionalProperties: false,
+      required: ["summary", "industry", "nature", "scale", "financing", "confidence", "basis"],
+      properties: {
+        summary: { type: "string", maxLength: 180 },
+        industry: { type: "string", maxLength: 36 },
+        nature: { type: "string", maxLength: 36 },
+        scale: { type: "string", maxLength: 36 },
+        financing: { type: "string", maxLength: 36 },
+        confidence: { type: "string", enum: ["高", "中", "低"] },
+        basis: { type: "string", enum: ["BOSS页面", "公开常识", "两者结合", "信息不足"] }
       }
     }
   }
@@ -545,6 +559,7 @@ export async function analyzeWithAI(job, local, data, { force = false } = {}) {
     "专业“优先”不是硬门槛。对算力、云计算、大模型、风控等领域经验必须核实具体证据，不能由“产品运营/数据分析”等通用词推断。",
     "识别 JD 中候选人可能不熟悉的术语，例如 VVR、漏放率、误杀率；只解释该 JD 语境下可能的含义。不确定时将置信度标低，禁止装作确定。",
     "差距要区分可短期学习、需要真实工作经验、学历专业限制和信息未知，并给出务实行动。分数表示是否值得投入投递时间，不衡量个人价值。",
+    "同时生成简短公司速览：优先采用输入中的 BOSS 页面公司信息；页面不足时可基于广为人知的公开常识谨慎补充。无法确认的字段必须留空，禁止虚构精确规模、融资轮次或企业性质，并如实标注 basis 和 confidence。",
     "问候语自然、具体、克制，不写虚假成果，不掩盖明显硬伤，不承诺未提供的到岗时间。"
   ].join("\n");
   const context = {
@@ -567,7 +582,7 @@ export async function analyzeWithAI(job, local, data, { force = false } = {}) {
   };
   const response = await callStructured({
     data,
-    name: "evidence_based_job_match_v2",
+    name: "evidence_based_job_match_v3",
     schema: JOB_OUTPUT_SCHEMA,
     developer,
     context,

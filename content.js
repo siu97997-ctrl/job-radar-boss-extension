@@ -143,7 +143,9 @@
   function findCompanyBlock(company) {
     const selectors = [
       ".company-info-box", ".company-sider", ".sider-company", ".company-card", ".company-info",
-      "[class*='company-info']", "[class*='company-card']", "[class*='company-detail']", "[class*='company-sider']"
+      ".company-box", ".company-intro", ".company-desc", ".job-company",
+      "[class*='company-info']", "[class*='company-card']", "[class*='company-detail']", "[class*='company-sider']",
+      "[class*='company-intro']", "[class*='company-desc']", "[class*='company-profile']", "[class*='job-company']"
     ];
     const seen = new Set();
     const candidates = [];
@@ -162,8 +164,25 @@
     return candidates[0]?.text || "";
   }
 
+  function companyBodyContext(company) {
+    const text = nodeText(document.body, 60000);
+    if (!text) return "";
+    const anchors = [company, "公司介绍", "公司简介", "企业介绍", "工商信息", "公司规模", "企业类型"].filter(Boolean);
+    const parts = [];
+    for (const anchor of anchors) {
+      let index = text.indexOf(anchor);
+      let count = 0;
+      while (index >= 0 && count < 2) {
+        parts.push(text.slice(Math.max(0, index - 180), Math.min(text.length, index + 1500)));
+        index = text.indexOf(anchor, index + anchor.length);
+        count += 1;
+      }
+    }
+    return [...new Set(parts)].join("\n").slice(0, 5000);
+  }
+
   function companyProfile(company, root, card) {
-    const sourceText = clean(`${findCompanyBlock(company)}\n${firstScopedText(root, ["[class*='company']"], 1600)}\n${nodeText(card, 800)}`).slice(0, 4000);
+    const sourceText = clean(`${findCompanyBlock(company)}\n${firstScopedText(root, ["[class*='company']"], 1600)}\n${companyBodyContext(company)}\n${nodeText(card, 800)}`).slice(0, 6000);
     if (!sourceText && !company) return null;
     const nature = sourceText.match(/(?:中央企业|央企|国有企业|国企|民营企业|民营|外商独资|外企|中外合资|合资企业|合资|股份制企业|事业单位|政府机关|非营利组织)/)?.[0] || "";
     const scale = sourceText.match(/(?:少于\s*)?\d{1,6}(?:-\d{1,6})?人|\d{1,6}人以上/)?.[0]?.replace(/\s/g, "") || "";
@@ -176,7 +195,8 @@
       const facts = [industry ? `所属${industry}行业` : "", nature ? `企业性质为${nature}` : "", scale ? `规模${scale}` : "", financing ? `融资阶段为${financing}` : ""].filter(Boolean);
       summary = `${company}，招聘页面显示${facts.join("，")}。`;
     }
-    return { summary, nature, industry, scale, financing, sourceText: sourceText.slice(0, 1800) };
+    const hasFacts = Boolean(summary || nature || industry || scale || financing);
+    return { summary, nature, industry, scale, financing, basis: hasFacts ? "BOSS页面" : "信息不足", sourceText: sourceText.slice(0, 1800) };
   }
 
   function usefulBodyText() {

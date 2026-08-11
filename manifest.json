@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "岗位雷达",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "在 BOSS 直聘用能力画像、简历和经历库进行证据化岗位匹配、差距分析并生成打招呼语。",
   "permissions": [
     "activeTab",
